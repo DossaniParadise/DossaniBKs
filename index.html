@@ -400,14 +400,43 @@
       .replace(/"/g, "&quot;");
   }
 
-  // Build the native-maps URL. Prefer exact coordinates; fall back to a
-  // name+address text search so it still drops a useful pin.
+  // Detect the platform once so we can hand off to whatever map app the
+  // person actually uses, rather than forcing Google Maps.
+  const UA = navigator.userAgent || "";
+  const IS_IOS = /iPad|iPhone|iPod/.test(UA) ||
+    // iPadOS 13+ reports as Mac; disambiguate by touch support.
+    (/Macintosh/.test(UA) && "ontouchend" in document);
+  const IS_ANDROID = /Android/.test(UA);
+
+  // Build the maps link. We navigate by the store's exact coordinates so it
+  // never lands on the wrong place (addresses geocode wrong sometimes), but
+  // we pass the street address as the DISPLAY LABEL — so to the user it reads
+  // like we're guiding them to the address, not dropping raw lat/long.
   function mapsHref(s) {
-    if (s.lat != null && s.lng != null) {
-      return "https://www.google.com/maps/search/?api=1&query=" +
-        encodeURIComponent(s.lat + "," + s.lng);
+    const hasCoords = s.lat != null && s.lng != null;
+    // What the user should SEE as the destination name.
+    const label = [s.name, s.address].filter(Boolean).join(", ") || s.name || "Burger King";
+
+    if (hasCoords) {
+      const ll = s.lat + "," + s.lng;
+      if (IS_IOS) {
+        // Apple's scheme → opens the user's default map app on iOS.
+        // q = label shown, ll = exact point it centers/pins on.
+        return "maps://?q=" + encodeURIComponent(label) + "&ll=" + encodeURIComponent(ll);
+      }
+      if (IS_ANDROID) {
+        // geo: lets Android route to the DEFAULT maps app (chooser).
+        // "lat,lng(Label)" pins the coord but shows the label.
+        return "geo:" + ll + "?q=" + encodeURIComponent(ll + "(" + label + ")");
+      }
+      // Desktop / other: universal Google Maps web link, still coord-accurate.
+      return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ll);
     }
+
+    // No coordinates on file → fall back to an address text search.
     const q = [s.name, s.address].filter(Boolean).join(" ");
+    if (IS_IOS)     return "maps://?q=" + encodeURIComponent(q);
+    if (IS_ANDROID) return "geo:0,0?q=" + encodeURIComponent(q);
     return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
   }
 
@@ -506,11 +535,32 @@
 
   function renderState(html) { $("grid").innerHTML = html; }
 
+  // Universal web link used as a safety net if the native scheme doesn't
+  // resolve (e.g. some in-app browsers block custom schemes).
+  function webMapsHref(s) {
+    const q = (s.lat != null && s.lng != null)
+      ? s.lat + "," + s.lng
+      : [s.name, s.address].filter(Boolean).join(" ");
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  }
+
   function openMaps(id) {
     const s = stores.find((x) => x.id === id);
     if (!s) return;
-    // Same-tab navigation triggers the phone's default maps app handler.
-    window.location.href = mapsHref(s);
+    const native = mapsHref(s);
+    // On desktop the link is already a normal https URL — just go.
+    if (!IS_IOS && !IS_ANDROID) { window.location.href = native; return; }
+    // On mobile, try the default-app scheme; if the page is still here a
+    // moment later, the scheme didn't take, so fall back to the web map.
+    const fallback = webMapsHref(s);
+    let handed = false;
+    const onHide = () => { handed = true; };
+    document.addEventListener("visibilitychange", onHide, { once: true });
+    window.location.href = native;
+    setTimeout(() => {
+      document.removeEventListener("visibilitychange", onHide);
+      if (!handed && !document.hidden) window.location.href = fallback;
+    }, 1200);
   }
 
   // ---- geolocation -------------------------------------------------------
