@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Dossani Burger Kings</title>
+<style>
+  /* ======================================================================
+     DPM theme tokens — carried over from the alignment dashboard so this
+     page reads as part of the same family (brand navy + brand red).
+     ====================================================================== */
+  :root {
+    --navy-950: #0d0a35;
+    --navy-900: #14104a;
+    --navy-800: #1b1660;
+    --navy-700: #251d7f; /* brand navy */
+    --navy-600: #322aa0;
+    --navy-500: #4339c4;
+    --navy-300: #9d97e6;
+    --navy-200: #c7c3f1;
+    --navy-100: #e6e4f9;
+    --navy-50:  #f2f1fc;
+
+    --red-800: #a10715;
+    --red-700: #c60819;
+    --red-600: #e8091b; /* brand red — the flame */
+    --red-500: #f5273a;
+    --red-100: #ffe0e3;
+
+    --gray-800: #2b2f3a;
+    --gray-500: #6b6f7d;
+    --gray-400: #939AA8;
+    --gray-300: #c2c6d0;
+    --gray-200: #dee1e8;
+    --gray-100: #eef0f4;
+    --gray-50:  #f7f8fb;
+    --white:    #ffffff;
+
+    --success-600: #1f8a4c;
+    --warning-600: #c77d09;
+    --warning-100: #fbeecd;
+
+    --font-display: 'Cinzel', 'Trajan Pro', 'Times New Roman', serif;
+    --font-serif:   'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --font-sans:    'Mulish', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --shadow-card: 0 1px 2px rgba(20,16,74,0.06), 0 4px 14px rgba(20,16,74,0.08);
+    --shadow-card-active: 0 2px 4px rgba(20,16,74,0.10), 0 8px 22px rgba(20,16,74,0.16);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    color: var(--gray-800);
+    background:
+      radial-gradient(120% 80% at 50% -10%, var(--navy-600) 0%, var(--navy-800) 42%, var(--navy-950) 100%);
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------------------------------------------------------------- header */
+  .masthead {
+    padding: calc(env(safe-area-inset-top) + 22px) 20px 20px;
+    text-align: center;
+    color: var(--white);
+    position: relative;
+  }
+  /* Flame hairline under the title — the one bit of brand-red signature. */
+  .masthead::after {
+    content: "";
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    bottom: 6px;
+    width: 46px; height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--red-500), var(--red-700));
+    box-shadow: 0 0 12px rgba(232,9,27,0.6);
+  }
+  .masthead .eyebrow {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.66rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--navy-200);
+    margin: 0 0 6px;
+  }
+  .masthead h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    margin: 0;
+    text-shadow: 0 1px 0 rgba(0,0,0,0.25);
+  }
+  .masthead .count {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.02rem;
+    color: var(--navy-100);
+    margin: 8px 0 0;
+  }
+
+  /* --------------------------------------------------------- status strip */
+  .locbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 2px 14px 0;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px;
+    color: var(--navy-100);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    backdrop-filter: blur(4px);
+  }
+  .locbar .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gray-400);
+    flex: 0 0 auto;
+  }
+  .locbar.ok .dot { background: var(--success-600); box-shadow: 0 0 8px rgba(31,138,76,0.7); }
+  .locbar.warn .dot { background: var(--warning-600); }
+  .locbar.busy .dot { background: var(--navy-300); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+  .locbar button {
+    margin-left: 4px;
+    border: none;
+    background: var(--white);
+    color: var(--navy-700);
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .locbar button:active { transform: scale(0.96); }
+
+  /* ------------------------------------------------------------ tile grid */
+  .sheet {
+    background: var(--gray-50);
+    border-radius: 20px 20px 0 0;
+    margin-top: 18px;
+    padding: 18px 14px calc(env(safe-area-inset-bottom) + 90px);
+    min-height: 60vh;
+    box-shadow: 0 -6px 24px rgba(13,10,53,0.30);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  /* ------------------------------------------------------------- one tile */
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 14px;
+    padding: 13px 13px 0;
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    min-height: 168px;
+  }
+  .tile:active { transform: translateY(1px) scale(0.995); box-shadow: var(--shadow-card-active); }
+  .tile:focus-visible { outline: 3px solid var(--navy-500); outline-offset: 2px; }
+  /* Red spine on the left edge = the flame-broil brand cue. */
+  .tile::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, var(--red-500), var(--red-700));
+  }
+  .tile.nearest { border-color: var(--navy-300); }
+
+  .tile .rank {
+    position: absolute;
+    top: 9px; right: 9px;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--navy-200);
+    letter-spacing: 0.02em;
+  }
+  .badge-near {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white);
+    background: var(--navy-700);
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 7px;
+  }
+  .tile .store-no {
+    font-family: var(--font-sans);
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--red-700);
+    margin-bottom: 3px;
+  }
+  .tile h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.94rem;
+    line-height: 1.15;
+    color: var(--navy-800);
+    margin: 0 0 6px;
+    letter-spacing: 0.01em;
+  }
+  .tile .addr {
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    line-height: 1.28;
+    color: var(--gray-500);
+    margin: 0 0 8px;
+    flex: 1 1 auto;
+  }
+  .tile .dist {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--navy-600);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tile .dist svg { width: 12px; height: 12px; flex: 0 0 auto; }
+
+  /* phone row is its own tap target -> initiates a call */
+  .tile .phone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 -13px;
+    padding: 10px;
+    border-top: 1px solid var(--gray-200);
+    background: var(--gray-50);
+    color: var(--navy-700);
+    font-weight: 800;
+    font-size: 0.8rem;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+  }
+  .tile .phone:active { background: var(--navy-100); }
+  .tile .phone svg { width: 13px; height: 13px; flex: 0 0 auto; }
+  .tile .phone.empty { color: var(--gray-400); font-weight: 600; font-style: italic; }
+
+  /* --------------------------------------------------------- states/toast */
+  .state {
+    text-align: center;
+    color: var(--gray-500);
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    padding: 48px 24px;
+  }
+  .state.err { color: var(--red-700); font-family: var(--font-sans); font-weight: 600; }
+  .spinner {
+    width: 30px; height: 30px; margin: 0 auto 16px;
+    border: 3px solid var(--navy-100);
+    border-top-color: var(--navy-600);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .skeleton { background: var(--white); border: 1px solid var(--gray-200); border-radius: 14px; min-height: 168px; overflow: hidden; position: relative; }
+  .skeleton::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(37,29,127,0.06), transparent);
+    animation: shimmer 1.3s infinite;
+  }
+  @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+  /* bottom data-integrity alert (only if a store lacks coordinates) */
+  .missing-alert {
+    position: fixed;
+    left: 12px; right: 12px;
+    bottom: calc(env(safe-area-inset-bottom) + 12px);
+    z-index: 50;
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--warning-100);
+    border: 1px solid var(--warning-600);
+    border-left-width: 5px;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(13,10,53,0.28);
+    font-size: 0.8rem;
+    color: #5a3a03;
+    line-height: 1.35;
+  }
+  .missing-alert.show { display: flex; }
+  .missing-alert strong { display: block; font-weight: 800; margin-bottom: 2px; }
+  .missing-alert .x {
+    margin-left: auto;
+    border: none; background: transparent;
+    color: #5a3a03; font-size: 1.1rem; line-height: 1;
+    cursor: pointer; padding: 0 2px; flex: 0 0 auto;
+  }
+
+  @media (min-width: 620px) {
+    .grid { grid-template-columns: repeat(3, 1fr); max-width: 900px; margin: 0 auto; }
+    .sheet { max-width: 960px; margin: 18px auto 0; border-radius: 20px; }
+    .masthead h1 { font-size: 1.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <p class="eyebrow">Dossani Portfolio</p>
+    <h1>Dossani Burger Kings</h1>
+    <p class="count" id="count">Loading locations…</p>
+  </header>
+
+  <div class="locbar busy" id="locbar">
+    <span class="dot"></span>
+    <span id="locText">Finding your location…</span>
+    <button id="locBtn" style="display:none" onclick="requestLocation()">Use my location</button>
+  </div>
+
+  <main class="sheet">
+    <div class="grid" id="grid" aria-live="polite">
+      <!-- skeletons while loading -->
+      <div class="skeleton"></div><div class="skeleton"></div>
+      <div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+  </main>
+
+  <div class="missing-alert" id="missingAlert" role="alert">
+    <span aria-hidden="true">⚠️</span>
+    <div>
+      <strong id="missingTitle">Some stores can't be sorted by distance</strong>
+      <span id="missingBody"></span>
+    </div>
+    <button class="x" aria-label="Dismiss" onclick="document.getElementById('missingAlert').classList.remove('show')">×</button>
+  </div>
+
+<script>
+  "use strict";
+  const API_URL = "https://alignment-api-khaki.vercel.app/api/dpm-alignment";
+  // A store counts as a Burger King if its name matches this. Mirrors the
+  // brand rule used by the main dashboard, so both stay in sync.
+  const BK_RE = /burger\s*king/i;
+
+  let stores = [];       // normalized BK records
+  let userLatLng = null; // {lat, lng} once/if granted
+
+  const $ = (id) => document.getElementById(id);
+
+  // ---- helpers -----------------------------------------------------------
+  function num(v) {
+    if (v === null || v === undefined || v === "") return null;
+    const n = typeof v === "number" ? v : parseFloat(String(v).trim());
+    return Number.isFinite(n) ? n : null;
+  }
+
+  // Great-circle distance in miles.
+  function haversineMiles(a, b) {
+    const R = 3958.8, toRad = (d) => (d * Math.PI) / 180;
+    const dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng);
+    const s = Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+  }
+
+  function fmtDist(mi) {
+    if (mi == null) return null;
+    if (mi < 0.1) return "< 0.1 mi";
+    if (mi < 10) return mi.toFixed(1) + " mi";
+    return Math.round(mi) + " mi";
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // Build the native-maps URL. Prefer exact coordinates; fall back to a
+  // name+address text search so it still drops a useful pin.
+  function mapsHref(s) {
+    if (s.lat != null && s.lng != null) {
+      return "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(s.lat + "," + s.lng);
+    }
+    const q = [s.name, s.address].filter(Boolean).join(" ");
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  }
+
+  function telHref(phone) {
+    const digits = String(phone || "").replace(/[^\d+]/g, "");
+    return digits ? "tel:" + digits : null;
+  }
+
+  // ---- data --------------------------------------------------------------
+  async function loadStores() {
+    try {
+      const res = await fetch(API_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const raw = data.restaurants || {};
+
+      stores = Object.entries(raw)
+        .map(([id, r]) => ({
+          id,
+          name: (r.storeName || "").trim(),
+          number: r.storeNumber != null ? String(r.storeNumber).trim() : "",
+          address: (r.address || "").trim(),
+          phone: (r.phone || "").trim(),
+          lat: num(r.latitude),
+          lng: num(r.longitude),
+        }))
+        .filter((s) => BK_RE.test(s.name));
+
+      if (stores.length === 0) {
+        renderState('<div class="state">No Burger King locations found.</div>');
+        $("count").textContent = "0 locations";
+        setLocBar("warn", "No locations to sort");
+        return;
+      }
+      // Try location; render happens either way inside there.
+      requestLocation();
+    } catch (err) {
+      console.error(err);
+      renderState('<div class="state err">Couldn\'t load locations. Check your connection and try again.</div>');
+      $("count").textContent = "Connection failed";
+      setLocBar("warn", "Offline");
+    }
+  }
+
+  // ---- sorting + render --------------------------------------------------
+  function sortAndRender() {
+    if (userLatLng) {
+      stores.forEach((s) => {
+        s.dist = (s.lat != null && s.lng != null)
+          ? haversineMiles(userLatLng, { lat: s.lat, lng: s.lng })
+          : null;
+      });
+      // Nearest first; any store missing coords (shouldn't happen per data
+      // owner, but guarded) sinks to the bottom.
+      stores.sort((a, b) => {
+        if (a.dist == null && b.dist == null) return a.name.localeCompare(b.name);
+        if (a.dist == null) return 1;
+        if (b.dist == null) return -1;
+        return a.dist - b.dist;
+      });
+    } else {
+      stores.forEach((s) => (s.dist = null));
+      stores.sort((a, b) => a.name.localeCompare(b.name));
+    }
+    render();
+    flagMissingCoords();
+  }
+
+  function render() {
+    const html = stores.map((s, i) => {
+      const distStr = fmtDist(s.dist);
+      const near = userLatLng && i === 0;
+      const tel = telHref(s.phone);
+      const phoneRow = tel
+        ? `<a class="phone" href="${tel}" onclick="event.stopPropagation()">
+             ${phoneIcon()}<span>${esc(s.phone)}</span>
+           </a>`
+        : `<span class="phone empty">No phone listed</span>`;
+
+      return `
+        <div class="tile ${near ? "nearest" : ""}" role="button" tabindex="0"
+             onclick="openMaps('${s.id}')"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMaps('${s.id}')}">
+          <span class="rank">${i + 1}</span>
+          ${near ? '<span class="badge-near">Nearest</span>' : ""}
+          <div class="store-no">${s.number ? "Store #" + esc(s.number) : "Burger King"}</div>
+          <h2>${esc(s.name)}</h2>
+          <p class="addr">${esc(s.address) || "Address unavailable"}</p>
+          ${distStr ? `<div class="dist">${pinIcon()} ${distStr} away</div>` : ""}
+          ${phoneRow}
+        </div>`;
+    }).join("");
+    $("grid").innerHTML = html;
+    $("count").textContent = stores.length + (stores.length === 1 ? " location" : " locations");
+  }
+
+  function renderState(html) { $("grid").innerHTML = html; }
+
+  function openMaps(id) {
+    const s = stores.find((x) => x.id === id);
+    if (!s) return;
+    // Same-tab navigation triggers the phone's default maps app handler.
+    window.location.href = mapsHref(s);
+  }
+
+  // ---- geolocation -------------------------------------------------------
+  function setLocBar(cls, text) {
+    const bar = $("locbar");
+    bar.className = "locbar " + cls;
+    $("locText").textContent = text;
+  }
+
+  function requestLocation() {
+    $("locBtn").style.display = "none";
+    if (!("geolocation" in navigator)) {
+      setLocBar("warn", "Location not supported — sorted A–Z");
+      sortAndRender();
+      return;
+    }
+    setLocBar("busy", "Finding your location…");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        userLatLng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setLocBar("ok", "Sorted by nearest to you");
+        sortAndRender();
+      },
+      (err) => {
+        const denied = err && err.code === 1;
+        setLocBar("warn", denied ? "Location off — sorted A–Z" : "Couldn't get location — sorted A–Z");
+        $("locBtn").textContent = "Use my location";
+        $("locBtn").style.display = "inline-block";
+        sortAndRender();
+      },
+      { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 }
+    );
+  }
+
+  // ---- data-integrity notice --------------------------------------------
+  function flagMissingCoords() {
+    const missing = stores.filter((s) => s.lat == null || s.lng == null);
+    const alert = $("missingAlert");
+    if (missing.length === 0) { alert.classList.remove("show"); return; }
+    const names = missing.map((s) => s.number ? "#" + s.number : s.name).slice(0, 6).join(", ");
+    const extra = missing.length > 6 ? ` +${missing.length - 6} more` : "";
+    $("missingTitle").textContent =
+      `${missing.length} store${missing.length > 1 ? "s" : ""} missing map coordinates`;
+    $("missingBody").textContent =
+      `These can't be ranked by distance and appear last: ${names}${extra}. Add latitude/longitude in the data source to fix.`;
+    alert.classList.add("show");
+  }
+
+  // ---- inline icons ------------------------------------------------------
+  function phoneIcon() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
+  }
+  function pinIcon() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+  }
+
+  // go
+  loadStores();
+</script>
+</body>
+</html>
